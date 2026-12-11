@@ -55,3 +55,4 @@ jobs:
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/releaseguard:v1
             ${{ secrets.DOCKERHUB_USERNAME }}/releaseguard:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/releaseguard:${{ github.sha }}
