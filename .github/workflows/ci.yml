@@ -56,7 +56,7 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/releaseguard:v1
             ${{ secrets.DOCKERHUB_USERNAME }}/releaseguard:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/releaseguard:${{ github.sha }}
-                       - name: Test Deployment and Rollback Script
+      - name: Test Deployment and Rollback Script
         run: |
           chmod +x deploy.sh
           ./deploy.sh releaseguard:latest
