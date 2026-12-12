@@ -68,7 +68,7 @@
 
             <div class="card">
                 <h3>Deployment</h3>
-                <p>Not started</p>
+                <p class="status" id="deployment-status">Checking deployment...</p>
             </div>
         </div>
     </main>
@@ -135,7 +135,11 @@ async function updateDockerStatus() {
         status.textContent = "Docker App: Not responding";
     }
 }
+const deploymentStatus = document.getElementById("deployment-status");
 
+if (deploymentStatus) {
+    deploymentStatus.textContent = "Live on EC2";
+}
 updatePipelineStatus();
 updateDockerStatus();
 
