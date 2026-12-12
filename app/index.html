@@ -100,9 +100,7 @@ async function updatePipelineStatus() {
             "https://api.github.com/repos/nishitabuilds/ReleaseGuard/actions/workflows/ci.yml/runs?per_page=1"
         );
 
-        if (!response.ok) {
-            throw new Error("GitHub API error");
-        }
+        if (!response.ok) throw new Error("GitHub API error");
 
         const data = await response.json();
         const run = data.workflow_runs[0];
@@ -114,15 +112,33 @@ async function updatePipelineStatus() {
         } else if (run.conclusion === "success") {
             status.textContent = "Latest Pipeline: Success";
         } else {
-            status.textContent = "Latest Pipeline: " + run.conclusion;
+            status.textContent = "Latest Pipeline: " + (run.conclusion || run.status);
         }
     } catch (error) {
         status.textContent = "Unable to fetch pipeline status";
     }
 }
 
+async function updateDockerStatus() {
+    const status = document.getElementById("docker-status");
+
+    try {
+        const response = await fetch(window.location.href, {
+            method: "HEAD",
+            cache: "no-store"
+        });
+
+        status.textContent = response.ok
+            ? "Docker App: Running"
+            : "Docker App: Not responding";
+    } catch (error) {
+        status.textContent = "Docker App: Not responding";
+    }
+}
+
 updatePipelineStatus();
+updateDockerStatus();
+
 setInterval(updatePipelineStatus, 30000);
+setInterval(updateDockerStatus, 30000);
 </script>
-</body>
-</html>
