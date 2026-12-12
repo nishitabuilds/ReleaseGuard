@@ -63,7 +63,7 @@
 
             <div class="card">
                 <h3>Docker Status</h3>
-                <p>Not deployed yet</p>
+                <p id="docker-status">Checking Docker status...</p>
             </div>
 
             <div class="card">
@@ -72,6 +72,25 @@
             </div>
         </div>
     </main>
+    async function updateDockerStatus() {
+    const status = document.getElementById("docker-status");
+
+    try {
+        const response = await fetch(window.location.href, {
+            method: "HEAD",
+            cache: "no-store"
+        });
+
+        status.textContent = response.ok
+            ? "Docker App: Running"
+            : "Docker App: Not responding";
+    } catch (error) {
+        status.textContent = "Docker App: Not responding";
+    }
+}
+
+updateDockerStatus();
+setInterval(updateDockerStatus, 30000);
     <script>
 async function updatePipelineStatus() {
     const status = document.getElementById("pipeline-status");
