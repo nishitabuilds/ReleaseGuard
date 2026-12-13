@@ -72,26 +72,10 @@
             </div>
         </div>
     </main>
-    async function updateDockerStatus() {
-    const status = document.getElementById("docker-status");
+    
+</main>
 
-    try {
-        const response = await fetch(window.location.href, {
-            method: "HEAD",
-            cache: "no-store"
-        });
-
-        status.textContent = response.ok
-            ? "Docker App: Running"
-            : "Docker App: Not responding";
-    } catch (error) {
-        status.textContent = "Docker App: Not responding";
-    }
-}
-
-updateDockerStatus();
-setInterval(updateDockerStatus, 30000);
-    <script>
+<script>
 async function updatePipelineStatus() {
     const status = document.getElementById("pipeline-status");
 
@@ -135,15 +119,18 @@ async function updateDockerStatus() {
         status.textContent = "Docker App: Not responding";
     }
 }
+
 const deploymentStatus = document.getElementById("deployment-status");
 
 if (deploymentStatus) {
     deploymentStatus.textContent = "Live on EC2";
 }
+
 updatePipelineStatus();
 updateDockerStatus();
 
 setInterval(updatePipelineStatus, 30000);
 setInterval(updateDockerStatus, 30000);
 </script>
+
 <!-- ReleaseGuard CI/CD deployment test -->
