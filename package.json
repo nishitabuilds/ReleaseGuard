@@ -1,0 +1,26 @@
+{
+  "name": "releaseguard",
+  "version": "1.0.0",
+  "description": "A Docker-based application deployment project with automated CI/CD, container security scanning, and deployment rollback.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nishitabuilds/ReleaseGuard.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/nishitabuilds/ReleaseGuard/issues"
+  },
+  "homepage": "https://github.com/nishitabuilds/ReleaseGuard#readme",
+  "dependencies": {
+    "dockerode": "^5.0.1",
+    "express": "^5.3.0"
+  }
+}
