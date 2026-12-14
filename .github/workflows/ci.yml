@@ -33,29 +33,10 @@ jobs:
           push: false
           tags: releaseguard:latest
 
-      - name: Build Docker monitoring API image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: Dockerfile.backend
-          load: true
-          push: false
-          tags: releaseguard-monitor:latest
-
       - name: Trivy Security Scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: releaseguard:latest
-          format: table
-          exit-code: '1'
-          ignore-unfixed: true
-          vuln-type: os,library
-          severity: CRITICAL,HIGH
-
-      - name: Scan Docker monitoring API image
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: releaseguard-monitor:latest
           format: table
           exit-code: '1'
           ignore-unfixed: true
@@ -80,17 +61,6 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/releaseguard:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/releaseguard:${{ github.sha }}
 
-      - name: Push Docker monitoring API image
-        if: github.event_name != 'pull_request'
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: Dockerfile.backend
-          push: true
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/releaseguard-monitor:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/releaseguard-monitor:${{ github.sha }}
-
       - name: Test Deployment and Rollback Script
         run: |
           chmod +x deploy.sh
@@ -109,13 +79,12 @@ jobs:
           EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
-          FRONTEND_IMAGE="$DOCKERHUB_USERNAME/releaseguard:latest"
-          BACKEND_IMAGE="$DOCKERHUB_USERNAME/releaseguard-monitor:latest"
+          IMAGE_URI="$DOCKERHUB_USERNAME/releaseguard:latest"
 
           COMMAND_ID=$(aws ssm send-command \
             --instance-ids "$EC2_INSTANCE_ID" \
             --document-name "AWS-RunShellScript" \
-            --parameters "commands=[\"docker pull $FRONTEND_IMAGE\",\"docker pull $BACKEND_IMAGE\",\"docker network inspect releaseguard-internal >/dev/null 2>&1 || docker network create --internal releaseguard-internal\",\"docker rm -f releaseguard-app backend socket-proxy || true\",\"docker run -d --name socket-proxy --network releaseguard-internal --restart unless-stopped -e CONTAINERS=1 -e POST=0 -v /var/run/docker.sock:/var/run/docker.sock:ro tecnativa/docker-socket-proxy:latest\",\"docker run -d --name backend --network releaseguard-internal --restart unless-stopped $BACKEND_IMAGE\",\"docker run -d --name releaseguard-app --network releaseguard-internal -p 80:80 --restart unless-stopped $FRONTEND_IMAGE\"]" \
+            --parameters "commands=[\"docker pull $IMAGE_URI\",\"docker rm -f releaseguard-app || true\",\"docker run -d --name releaseguard-app -p 80:80 --restart unless-stopped $IMAGE_URI\"]" \
             --query "Command.CommandId" \
             --output text)
 
